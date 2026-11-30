@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Trusts the same certificate authorities as the Android system:
+    the pre-installed system CAs and the CAs added by the user in the Android settings.
+    This allows connections to servers with certificates issued by a private CA
+    (for example a self-hosted GitLab instance in an internal network)
+    after the user has installed the root CA of that private CA on the device.
+    Cleartext (HTTP) traffic stays disallowed.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
