@@ -3,7 +3,9 @@ package me.sheimi.sgit.fragments;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
+import android.preference.PreferenceCategory;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 import androidx.core.app.TaskStackBuilder;
@@ -26,6 +28,12 @@ public class SettingsFragment extends PreferenceFragment {
 
         // Load the preferences from an XML resource
         addPreferencesFromResource(R.xml.preferences);
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            PreferenceCategory security =
+                    (PreferenceCategory) findPreference("security");
+            security.removePreference(findPreference(getString(R.string.pref_key_trust_user_cas_for_git)));
+        }
 
         final String themePrefKey = getString(R.string.pref_key_use_theme_id);
         final String gravatarPrefKey = getString(R.string.pref_key_use_gravatar);

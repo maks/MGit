@@ -39,7 +39,6 @@ open class MGitApplication : Application() {
         }
 
         init {
-            MGitHttpConnectionFactory.install()
             Security.addProvider(BouncyCastleProvider())
             Security.addProvider(Conscrypt.newProvider())
         }
@@ -49,7 +48,9 @@ open class MGitApplication : Application() {
         super.onCreate()
         mContext = applicationContext
         setAppVersionPref()
-        prefenceHelper = PreferenceHelper(this)
+        val preferences = PreferenceHelper(this)
+        prefenceHelper = preferences
+        MGitHttpConnectionFactory.install(preferences)
         try {
             securePrefsHelper = SecurePrefsHelper(this)
             mCredentialsProvider = AndroidJschCredentialsProvider(securePrefsHelper)
