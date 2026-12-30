@@ -45,13 +45,12 @@
 
 package com.manichord.mgit.transport;
 
-import android.os.Build;
-
 import java.io.IOException;
 import java.net.Proxy;
 import java.net.URL;
 
 import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
 
 import me.sheimi.sgit.preference.PreferenceHelper;
 
@@ -65,6 +64,9 @@ import org.eclipse.jgit.transport.http.HttpConnectionFactory;
  * @since 3.3
  */
 public class MGitHttpConnectionFactory implements HttpConnectionFactory {
+    private static SSLSocketFactory cachedRawSocketFactory;
+    private static MGitSSLSocketFactory cachedWrappedSocketFactory;
+
     private final PreferenceHelper preferences;
 
     private MGitHttpConnectionFactory(PreferenceHelper preferences) {
@@ -82,12 +84,30 @@ public class MGitHttpConnectionFactory implements HttpConnectionFactory {
     }
 
     private HttpConnection configureTrust(MGitHttpConnection connection) throws IOException {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                && connection.wrappedUrlConnection instanceof HttpsURLConnection
-                && preferences.trustUserCasForGit()) {
-            UserCaTrustManager.configure((HttpsURLConnection) connection.wrappedUrlConnection);
+        if (connection.wrappedUrlConnection instanceof HttpsURLConnection) {
+            configureConnection((HttpsURLConnection) connection.wrappedUrlConnection,
+                    preferences.trustUserCasForGit());
         }
         return connection;
+    }
+
+    static void configureConnection(HttpsURLConnection connection, boolean trustUserCas)
+            throws IOException {
+        if (trustUserCas) {
+            UserCaTrustManager.configure(connection);
+        }
+        SSLSocketFactory socketFactory = connection.getSSLSocketFactory();
+        if (!(socketFactory instanceof MGitSSLSocketFactory)) {
+            connection.setSSLSocketFactory(wrapSocketFactory(socketFactory));
+        }
+    }
+
+    private static synchronized MGitSSLSocketFactory wrapSocketFactory(SSLSocketFactory socketFactory) {
+        if (cachedWrappedSocketFactory == null || cachedRawSocketFactory != socketFactory) {
+            cachedRawSocketFactory = socketFactory;
+            cachedWrappedSocketFactory = new MGitSSLSocketFactory(socketFactory);
+        }
+        return cachedWrappedSocketFactory;
     }
 
     public static void install(PreferenceHelper preferences) {
