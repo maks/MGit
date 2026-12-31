@@ -183,29 +183,34 @@ public class RepoListAdapter extends ArrayAdapter<Repo> implements
 
     private void showRepoOptionsDialog(final SheimiFragmentActivity context, final Repo repo) {
 
-        SheimiFragmentActivity.onOptionDialogClicked[] dialog = new SheimiFragmentActivity.onOptionDialogClicked[] {
+        SheimiFragmentActivity.onOptionDialogClicked renameListener =
             new SheimiFragmentActivity.onOptionDialogClicked() {
                 @Override
                 public void onClicked() {
                     showRenameRepoDialog(context, repo);
                 }
-            },
+            };
+        SheimiFragmentActivity.onOptionDialogClicked removeListener =
             new SheimiFragmentActivity.onOptionDialogClicked() {
                 @Override
                 public void onClicked() {
                     showRemoveRepoDialog(context, repo);
                 }
-            },
-            null
-        };
+            };
 
         final String remoteRaw = repo.getRemoteURL().toLowerCase();
 
         boolean repoHasHttpRemote = (remoteRaw != null && !remoteRaw.equals("local repository") && remoteRaw.contains("http"));
 
+        List<String> options = new ArrayList<>(
+            Arrays.asList(context.getResources().getStringArray(R.array.dialog_choose_repo_action_items)));
+        List<SheimiFragmentActivity.onOptionDialogClicked> listeners =
+            new ArrayList<>(Arrays.asList(renameListener, removeListener));
+
         if(repoHasHttpRemote){
             //TODO : Transform ssh uri in http?
-            dialog[2] = new SheimiFragmentActivity.onOptionDialogClicked() {
+            options.add(context.getString(R.string.dialog_open_remote));
+            listeners.add(new SheimiFragmentActivity.onOptionDialogClicked() {
                 @Override
                 public void onClicked() {
 
@@ -252,27 +257,45 @@ public class RepoListAdapter extends ArrayAdapter<Repo> implements
                         }
                     }
                 }
-            };
+            });
         }
 
         if(repoHasHttpRemote){
-            List<String> stringList = new ArrayList<>(3);
-            stringList.addAll(Arrays.asList(context.getResources().getStringArray(R.array.dialog_choose_repo_action_items)));
-            stringList.add(context.getString(R.string.dialog_open_remote));
-            String[] options_values = stringList.toArray(new String[0]);
-
-            context.showOptionsDialog(
-                R.string.dialog_choose_option,
-                options_values,
-                dialog
-            );
-        }else{
-            context.showOptionsDialog(
-                R.string.dialog_choose_option,
-                R.array.dialog_choose_repo_action_items,
-                dialog
-            );
+            // Cached credentials only apply to HTTP(S) remotes. Offering to
+            // delete them lets users recover from expired or revoked
+            // credentials: MGit then asks for them again on the next remote
+            // access (issue #755).
+            if (repo.hasCredentials()) {
+                options.add(context.getString(R.string.dialog_forget_credentials));
+                listeners.add(new SheimiFragmentActivity.onOptionDialogClicked() {
+                    @Override
+                    public void onClicked() {
+                        showForgetCredentialsDialog(context, repo);
+                    }
+                });
+            }
         }
+
+        context.showOptionsDialog(
+            R.string.dialog_choose_option,
+            options.toArray(new String[0]),
+            listeners.toArray(new SheimiFragmentActivity.onOptionDialogClicked[0])
+        );
+    }
+
+    private void showForgetCredentialsDialog(final SheimiFragmentActivity context, final Repo repo) {
+        context.showMessageDialog(
+            R.string.dialog_forget_credentials_title,
+            R.string.dialog_forget_credentials_msg,
+            R.string.label_delete,
+            new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+                    repo.clearCredentials();
+                    context.showToastMessage(R.string.dialog_forget_credentials_done);
+                }
+            }
+        );
     }
 
     private void showRemoveRepoDialog(SheimiFragmentActivity context, final Repo repo) {
