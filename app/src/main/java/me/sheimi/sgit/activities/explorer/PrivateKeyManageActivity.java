@@ -25,6 +25,7 @@ import me.sheimi.sgit.activities.ViewFileActivity;
 import me.sheimi.sgit.dialogs.EditKeyPasswordDialog;
 import me.sheimi.sgit.dialogs.RenameKeyDialog;
 import me.sheimi.sgit.ssh.PrivateKeyUtils;
+import me.sheimi.sgit.ssh.SshKnownHosts;
 
 public class PrivateKeyManageActivity extends FileExplorerActivity implements ActionMode.Callback {
 
@@ -45,7 +46,16 @@ public class PrivateKeyManageActivity extends FileExplorerActivity implements Ac
 
     @Override
     protected FileFilter getExplorerFileFilter() {
-        return null;
+        // known_hosts lives in the same directory as the private keys but
+        // is not one: hiding it keeps this screen's rename/delete actions
+        // from wiping the stored host keys and silently resetting host key
+        // verification (issue #769).
+        return new FileFilter() {
+            @Override
+            public boolean accept(File file) {
+                return !SshKnownHosts.FILE_NAME.equals(file.getName());
+            }
+        };
     }
 
     @Override

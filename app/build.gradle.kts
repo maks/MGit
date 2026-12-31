@@ -19,13 +19,13 @@ android {
 
     defaultConfig {
         applicationId = "com.manichord.mgit"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 36
 
         vectorDrawables.useSupportLibrary = true
 
-        versionCode = 240
-        versionName = "1.7.0"
+        versionCode = 241
+        versionName = "1.7.1"
     }
 
     buildFeatures {

@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
@@ -60,10 +62,26 @@ public class MGitSSLSocketFactory extends SSLSocketFactory {
 
 
     private Socket modifySocket(Socket socket) {
-        if(socket instanceof SSLSocket) {
-            SSLSocket sslSocket = (SSLSocket)socket;
-            sslSocket.setEnabledProtocols(enabledProtocols);
+        if (socket instanceof SSLSocket) {
+            SSLSocket sslSocket = (SSLSocket) socket;
+            sslSocket.setEnabledProtocols(selectEnabledProtocols(sslSocket.getSupportedProtocols()));
         }
         return socket;
+    }
+
+    static String[] selectEnabledProtocols(String[] supportedProtocols) {
+        List<String> selected = new ArrayList<>();
+        for (String protocol : enabledProtocols) {
+            for (String supported : supportedProtocols) {
+                if (protocol.equals(supported)) {
+                    selected.add(protocol);
+                    break;
+                }
+            }
+        }
+        if (selected.isEmpty()) {
+            throw new IllegalStateException("No supported TLS 1.2+ protocols available");
+        }
+        return selected.toArray(new String[0]);
     }
 }

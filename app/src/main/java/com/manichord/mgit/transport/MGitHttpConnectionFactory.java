@@ -49,6 +49,11 @@ import java.io.IOException;
 import java.net.Proxy;
 import java.net.URL;
 
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
+
+import me.sheimi.sgit.preference.PreferenceHelper;
+
 import org.eclipse.jgit.transport.HttpTransport;
 import org.eclipse.jgit.transport.http.HttpConnection;
 import org.eclipse.jgit.transport.http.HttpConnectionFactory;
@@ -59,20 +64,53 @@ import org.eclipse.jgit.transport.http.HttpConnectionFactory;
  * @since 3.3
  */
 public class MGitHttpConnectionFactory implements HttpConnectionFactory {
+    private static SSLSocketFactory cachedRawSocketFactory;
+    private static MGitSSLSocketFactory cachedWrappedSocketFactory;
+
+    private final PreferenceHelper preferences;
+
+    private MGitHttpConnectionFactory(PreferenceHelper preferences) {
+        this.preferences = preferences;
+    }
+
+    @Override
     public HttpConnection create(URL url) throws IOException {
-        return new MGitHttpConnection(url);
+        return configureTrust(new MGitHttpConnection(url));
     }
 
-    public HttpConnection create(URL url, Proxy proxy)
-            throws IOException {
-        return new MGitHttpConnection(url, proxy);
+    @Override
+    public HttpConnection create(URL url, Proxy proxy) throws IOException {
+        return configureTrust(new MGitHttpConnection(url, proxy));
     }
 
-    public static void install() {
-        if(HttpTransport.getConnectionFactory() instanceof MGitHttpConnectionFactory)
-        {
-            return;
+    private HttpConnection configureTrust(MGitHttpConnection connection) throws IOException {
+        if (connection.wrappedUrlConnection instanceof HttpsURLConnection) {
+            configureConnection((HttpsURLConnection) connection.wrappedUrlConnection,
+                    preferences.trustUserCasForGit());
         }
-        HttpTransport.setConnectionFactory(new MGitHttpConnectionFactory());
+        return connection;
+    }
+
+    static void configureConnection(HttpsURLConnection connection, boolean trustUserCas)
+            throws IOException {
+        if (trustUserCas) {
+            UserCaTrustManager.configure(connection);
+        }
+        SSLSocketFactory socketFactory = connection.getSSLSocketFactory();
+        if (!(socketFactory instanceof MGitSSLSocketFactory)) {
+            connection.setSSLSocketFactory(wrapSocketFactory(socketFactory));
+        }
+    }
+
+    private static synchronized MGitSSLSocketFactory wrapSocketFactory(SSLSocketFactory socketFactory) {
+        if (cachedWrappedSocketFactory == null || cachedRawSocketFactory != socketFactory) {
+            cachedRawSocketFactory = socketFactory;
+            cachedWrappedSocketFactory = new MGitSSLSocketFactory(socketFactory);
+        }
+        return cachedWrappedSocketFactory;
+    }
+
+    public static void install(PreferenceHelper preferences) {
+        HttpTransport.setConnectionFactory(new MGitHttpConnectionFactory(preferences));
     }
 }

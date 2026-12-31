@@ -89,6 +89,10 @@ public class PreferenceHelper {
         return  getSharedPrefs().getBoolean(name, DEFAULT_BOOLEAN);
     }
 
+    public boolean trustUserCasForGit() {
+        return getBoolean(mContext.getString(R.string.pref_key_trust_user_cas_for_git));
+    }
+
     public boolean isPrivacyAccepted() {
         return getSharedPrefs().getInt(PRIVACY_ACCEPTED_KEY, 0) == PRIVACY_ACCEPTED_VERSION;
     }

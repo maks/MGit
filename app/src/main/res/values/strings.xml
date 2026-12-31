@@ -210,4 +210,13 @@
     <string name="pref_key_use_english" translatable="false">use.english</string>
     <string name="dialog_access_all_files_title">Access MGit to access all files</string>
     <string name="dialog_access_all_files_msg">To function correctly and be able to do things like finding modified files in your git working directory MGit needs permission to access all files.\n\nGrant permission?</string>
+    <string name="pref_key_trust_user_cas_for_git" translatable="false">trust_user_cas_for_git</string>
+    <string name="preference_trust_user_cas_for_git">Trust Android user CAs for HTTPS Git</string>
+    <string name="preference_trust_user_cas_for_git_summary">Allow CAs added by you or your administrator to authenticate any HTTPS Git remote, including public hosts.</string>
+    <string name="ssh_host_key_unknown_title">Unknown host key</string>
+    <string name="ssh_host_key_unknown_message">The authenticity of host \'%1$s\' cannot be established.\n\nKey type: %2$s\nFingerprint: %3$s\n\nTrust this host? MGit will store its key and use it to verify future connections.</string>
+    <string name="ssh_host_key_changed_title">Host key has changed</string>
+    <string name="ssh_host_key_changed_message">The %1$s host key presented by %2$s does not match the key MGit has stored for it.\n\nPresented fingerprint: %3$s\n\nThis can happen when a server is reinstalled or rotates its keys, but it is also what a man-in-the-middle attack looks like. Only update the stored key if you are sure the change is legitimate.</string>
+    <string name="ssh_action_trust_host">Trust host</string>
+    <string name="ssh_action_update_host_key">Update stored key</string>
 </resources>

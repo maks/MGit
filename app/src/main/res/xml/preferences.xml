@@ -61,7 +61,14 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="security"
         android:title="@string/pref_category_title_security">
+
+        <SwitchPreference
+            android:title="@string/preference_trust_user_cas_for_git"
+            android:summary="@string/preference_trust_user_cas_for_git_summary"
+            android:key="@string/pref_key_trust_user_cas_for_git"
+            android:defaultValue="false" />
 
         <Preference
             android:title="@string/preference_manage_ssh_keys"
