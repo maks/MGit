@@ -14,6 +14,7 @@ import org.eclipse.jgit.util.FS;
 import java.io.File;
 
 import me.sheimi.sgit.MGitApplication;
+import timber.log.Timber;
 
 /**
  * Custom config for Jsch, including using user-provided private keys and
@@ -50,8 +51,17 @@ public class SGitSessionFactory extends JschConfigSessionFactory {
                     // known_hosts lives next to the keys but is not one
                     continue;
                 }
-                KeyPair kpair = KeyPair.load(jsch, file.getAbsolutePath());
-                jsch.addIdentity(file.getAbsolutePath());
+                if (!file.isFile()) {
+                    continue;
+                }
+                try {
+                    KeyPair kpair = KeyPair.load(jsch, file.getAbsolutePath());
+                    jsch.addIdentity(file.getAbsolutePath());
+                } catch (JSchException e) {
+                    // A stray or corrupted file must not break every SSH
+                    // operation; skip it so the remaining keys keep working.
+                    Timber.e(e, "Skipping unparseable SSH key file %s", file);
+                }
             }
         }
         // Verify server host keys against the app's known_hosts file instead
