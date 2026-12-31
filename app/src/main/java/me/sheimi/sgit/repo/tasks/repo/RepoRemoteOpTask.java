@@ -19,12 +19,16 @@ public abstract class RepoRemoteOpTask extends RepoOpTask implements SheimiFragm
     public void onClicked(String username, String password, boolean savePassword) {
         mRepo.setUsername(username);
         mRepo.setPassword(password);
-        if (savePassword) {
-            mRepo.saveCredentials();
-        }
 
         mRepo.removeTask(this);
-        getNewTask().executeTask();
+        RepoRemoteOpTask newTask = getNewTask();
+        if (savePassword) {
+            // Persist only after getNewTask(): a failed clone deletes its
+            // repository row and getNewTask() recreates it, so saving
+            // earlier would update a row that no longer exists (issue #755).
+            mRepo.saveCredentials();
+        }
+        newTask.executeTask();
     }
 
     @Override

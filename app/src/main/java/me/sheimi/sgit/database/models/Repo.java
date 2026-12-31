@@ -618,4 +618,25 @@ public class Repo implements Comparable<Repo>, Serializable {
     public void saveCredentials() {
         RepoDbManager.persistCredentials(getID(), getUsername(), getPassword());
     }
+
+    /**
+     * Whether this repo has non-empty cached credentials for remote access.
+     */
+    public boolean hasCredentials() {
+        return isNotBlank(mUsername) || isNotBlank(mPassword);
+    }
+
+    /**
+     * Deletes the cached credentials so that MGit asks for them again on
+     * the next remote access (issue #755).
+     */
+    public void clearCredentials() {
+        setUsername(null);
+        setPassword(null);
+        saveCredentials();
+    }
+
+    private static boolean isNotBlank(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
 }

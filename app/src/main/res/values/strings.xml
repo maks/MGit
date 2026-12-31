@@ -219,4 +219,8 @@
     <string name="ssh_host_key_changed_message">The %1$s host key presented by %2$s does not match the key MGit has stored for it.\n\nPresented fingerprint: %3$s\n\nThis can happen when a server is reinstalled or rotates its keys, but it is also what a man-in-the-middle attack looks like. Only update the stored key if you are sure the change is legitimate.</string>
     <string name="ssh_action_trust_host">Trust host</string>
     <string name="ssh_action_update_host_key">Update stored key</string>
+    <string name="dialog_forget_credentials">Delete cached credentials</string>
+    <string name="dialog_forget_credentials_title">Delete cached credentials?</string>
+    <string name="dialog_forget_credentials_msg">MGit will ask for the username and password again the next time it accesses the remote of this repo.</string>
+    <string name="dialog_forget_credentials_done">Cached credentials deleted</string>
 </resources>
